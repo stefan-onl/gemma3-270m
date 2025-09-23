@@ -331,6 +331,12 @@ class GemmaRetrievalTrainer:
             for line in f:
                 if line.strip():
                     data.append(json.loads(line))
+        
+        # Limit data for quick testing
+        if len(data) > 100:
+            data = data[:100]
+            self.logger.info(f"📊 Limited to 100 examples for quick testing")
+        
         return data
     
     def createSampleRetrievalData(self):

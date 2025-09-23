@@ -417,6 +417,12 @@ class GemmaRerankingTrainer:
             for line in f:
                 if line.strip():
                     data.append(json.loads(line))
+        
+        # Limit data for quick testing
+        if len(data) > 100:
+            data = data[:100]
+            self.logger.info(f"📊 Limited to 100 examples for quick testing")
+        
         return data
     
     def createSampleRerankingData(self):
@@ -675,7 +681,15 @@ class GemmaRerankingTrainer:
             scores = scores.reshape(batch_size, num_docs)
             
             # Simple MSE loss for evaluation
-            relevance_scores = mx.array(relevance_scores)
+            # Ensure all relevance score lists have the same length
+            max_docs = max(len(score_list) for score_list in relevance_scores)
+            padded_scores = []
+            for score_list in relevance_scores:
+                # Pad with zeros if shorter than max_docs
+                padded = score_list + [0] * (max_docs - len(score_list))
+                padded_scores.append(padded[:max_docs])  # Truncate if longer
+            
+            relevance_scores = mx.array(padded_scores)
             loss = mx.mean((scores - relevance_scores) ** 2)
             
             totalLoss += float(loss)
