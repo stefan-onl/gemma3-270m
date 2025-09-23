@@ -44,7 +44,7 @@ class InfoNCELoss(nn.Module):
             labels = mx.arange(batch_size)
         
         # Compute cross-entropy loss
-        logits = mx.log_softmax(similarity_matrix, axis=1)
+        logits = mx.log(mx.softmax(similarity_matrix, axis=1))
         loss = -mx.mean(mx.take_along_axis(logits, labels[:, None], axis=1))
         
         return loss
@@ -81,7 +81,7 @@ class NTXentLoss(nn.Module):
         labels = mx.arange(batch_size)
         
         # Compute cross-entropy loss
-        logits = mx.log_softmax(similarity_matrix, axis=1)
+        logits = mx.log(mx.softmax(similarity_matrix, axis=1))
         loss = -mx.mean(mx.take_along_axis(logits, labels[:, None], axis=1))
         
         return loss

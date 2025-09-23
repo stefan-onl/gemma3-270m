@@ -1,0 +1,83 @@
+{
+    "model": {
+        "name": "gemma3-270m-reranking",
+        "path": "./models",
+        "max_length": 512,
+        "vocab_size": 256000,
+        "hidden_size": 2048,
+        "num_hidden_layers": 18,
+        "num_attention_heads": 8
+    },
+    "training": {
+        "batch_size": 16,
+        "gradient_accumulation_steps": 4,
+        "effective_batch_size": 64,
+        "learning_rate": 2e-5,
+        "warmup_steps": 500,
+        "max_steps": 5000,
+        "save_steps": 500,
+        "eval_steps": 250,
+        "logging_steps": 25,
+        "max_grad_norm": 1.0,
+        "weight_decay": 0.01,
+        "num_train_epochs": 3
+    },
+    "lora": {
+        "enabled": true,
+        "rank": 16,
+        "alpha": 32,
+        "dropout": 0.1,
+        "target_modules": ["q_proj", "v_proj", "k_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+    },
+    "data": {
+        "train_file": "./data/reranking_train.jsonl",
+        "validation_file": "./data/reranking_validation.jsonl",
+        "test_file": "./data/reranking_test.jsonl",
+        "query_column": "query",
+        "documents_column": "documents",
+        "relevance_column": "relevance_scores",
+        "max_query_length": 128,
+        "max_doc_length": 256,
+        "max_documents_per_query": 10,
+        "streaming": true,
+        "shuffle_buffer_size": 1000
+    },
+    "reranking": {
+        "loss_type": "listwise",
+        "listwise_type": "listnet",
+        "pointwise_type": "mse",
+        "margin": 1.0,
+        "temperature": 1.0,
+        "negative_sampling": true,
+        "hard_negative_ratio": 0.5,
+        "ranking_strategy": "score_based"
+    },
+    "optimization": {
+        "mixed_precision": "bf16",
+        "gradient_checkpointing": true,
+        "dataloader_num_workers": 2,
+        "dataloader_pin_memory": false
+    },
+    "evaluation": {
+        "metrics": ["ndcg@5", "ndcg@10", "map@5", "map@10", "mrr", "precision@5", "precision@10"],
+        "mteb_tasks": ["MSMARCO", "SciFact", "NFCorpus"],
+        "eval_batch_size": 8,
+        "ranking_evaluation": true
+    },
+    "output": {
+        "output_dir": "./outputs/reranking",
+        "save_total_limit": 3,
+        "overwrite_output_dir": true,
+        "push_to_hub": false
+    },
+    "logging": {
+        "log_level": "info",
+        "log_file": "./logs/reranking_training.log",
+        "tensorboard_log_dir": "./logs/reranking_tensorboard"
+    },
+    "hardware": {
+        "device": "auto",
+        "max_memory": "14GB",
+        "num_gpus": 1
+    }
+}
